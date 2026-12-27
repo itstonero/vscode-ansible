@@ -36,7 +36,7 @@
 | `ansible_create_playbook`         | `name` *            | `path`                                                                                                      | Creation status                  |
 | `ansible_create_collection`       | `name` *            | `path`                                                                                                      | Creation status                  |
 | `define_and_build_execution_env`  | `baseImage`\*, `tag`\* | `destinationPath`, `collections`, `systemPackages`, `pythonPackages`, `generatedYaml`    | Prompt or file creation result   |
-| `ansible_navigator`               | `userMessage` *    | `filePath`, `mode`, `environment`, `disableExecutionEnvironment`                                    | Playbook execution results or usage guide |
+| `ansible_navigator`               | `userMessage` *    | `filePath`, `mode`, `environment`, `disableExecutionEnvironment`, `limit`                          | Playbook execution results or usage guide |
 
 *Required for execution mode; optional for information mode
 
@@ -1108,6 +1108,7 @@ Executes: `ansible-creator init collection --no-overwrite <name> [--path <path>]
 | `mode` | string | | "stdout" | Output mode: 'stdout' (direct terminal output) or 'interactive' (TUI for exploration) |
 | `environment` | string | | "auto" | Environment selection: 'auto' (check PATH then venv), 'system' (only PATH), 'venv' (only virtual env), or specific venv name/path |
 | `disableExecutionEnvironment` | boolean | | false | Set to `true` to disable execution environments (passes --ee false). Use if encountering Podman/Docker errors. |
+| `limit` | string | | undefined | Limit execution to specific hosts or groups (passes --limit). Examples: 'web1', 'webservers', 'web1:staging'. |
 
 *Required for execution mode; can be empty `{}` for information mode.
 
@@ -1177,7 +1178,8 @@ Executes: `ansible-creator init collection --no-overwrite <name> [--path <path>]
       "userMessage": "run playbooks/deploy.yml",
       "mode": "stdout",
       "environment": "auto",
-      "disableExecutionEnvironment": false
+      "disableExecutionEnvironment": false,
+      "limit": "webservers"
     }
   }
 }

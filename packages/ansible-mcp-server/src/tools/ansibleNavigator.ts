@@ -451,12 +451,14 @@ export async function runAnsibleNavigator(
   workspaceRoot?: string,
   disableExecutionEnvironment?: boolean,
   environment?: string,
+  limit?: string,
 ): Promise<NavigatorResult> {
   const normalizedMode = validateMode(mode);
   const absolutePath = await resolveAndValidateFilePath(
     filePath,
     workspaceRoot,
   );
+  const normalizedLimit = limit?.trim();
 
   const environmentToUse = environment || "auto";
   const { navigatorPath, shouldDisableEE: venvDisableEE } =
@@ -470,6 +472,10 @@ export async function runAnsibleNavigator(
 
     if (shouldDisableEE) {
       args.push("--ee", "false");
+    }
+
+    if (normalizedLimit) {
+      args.push("--limit", normalizedLimit);
     }
 
     args.push("--log-file", "/dev/null");

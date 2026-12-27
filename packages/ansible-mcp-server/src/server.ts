@@ -475,6 +475,14 @@ export function createAnsibleMcpServer(workspaceRoot: string) {
           "**Use this if you encounter Podman/Docker errors.** " +
           "When disabled, ansible-navigator will use the local Ansible installation instead of containerized execution environments.",
       ),
+    limit: z
+      .string()
+      .optional()
+      .describe(
+        "Limit playbook execution to specific hosts or groups (passes --limit). " +
+          "Examples: 'web1', 'webservers', 'web1:staging'. " +
+          "Use this to avoid running against every host in the inventory.",
+      ),
   };
 
   registerToolWithDeps(
@@ -500,6 +508,7 @@ export function createAnsibleMcpServer(workspaceRoot: string) {
         "The tool provides smart features: " +
         "- 🔍 Auto-detects playbook files from user's message " +
         "- 🐳 Handles Podman/Docker errors automatically (retries with --ee false) " +
+        "- 🎯 Runs against specific hosts when `limit` is provided " +
         "- 🔧 Environment auto-detection (PATH, venv, system) " +
         "- 📊 Clean, formatted output with configuration details " +
         "- 💡 Explains what happened and how to customize settings " +
@@ -517,6 +526,9 @@ export function createAnsibleMcpServer(workspaceRoot: string) {
         "\n" +
         "User: 'run playbooks/site.yml without Podman'\n" +
         '→ Call: {"userMessage": "run playbooks/site.yml", "disableExecutionEnvironment": true}\n' +
+        "\n" +
+        "User: 'run playbooks/site.yml on web1'\n" +
+        '→ Call: {"userMessage": "run playbooks/site.yml", "limit": "web1"}\n' +
         "\n" +
         "User: 'run using my venv at /custom/path'\n" +
         '→ Call: {"userMessage": "run playbook", "environment": "/custom/path"}\n' +

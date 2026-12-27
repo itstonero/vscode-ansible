@@ -138,4 +138,50 @@ describe("interpretProcessExit via runAnsibleNavigator", () => {
       /container/i,
     );
   });
+
+  it("should pass --limit to ansible-navigator", async () => {
+    vi.mocked(spawn).mockReturnValue(createMockProcess(0, "PLAY RECAP", ""));
+
+    await runAnsibleNavigator(
+      "/workspace/play.yml",
+      undefined,
+      undefined,
+      true,
+      "auto",
+      "web1",
+    );
+
+    expect(vi.mocked(spawn).mock.calls[0]?.[0]).toContain("--limit web1");
+  });
+
+  it("should quote the limit value so it stays a single argument", async () => {
+    vi.mocked(spawn).mockReturnValue(createMockProcess(0, "PLAY RECAP", ""));
+
+    await runAnsibleNavigator(
+      "/workspace/play.yml",
+      undefined,
+      undefined,
+      true,
+      "auto",
+      "web1; rm -rf /",
+    );
+
+    expect(vi.mocked(spawn).mock.calls[0]?.[0]).toContain(
+      "--limit 'web1; rm -rf /'",
+    );
+  });
+
+  it("should omit --limit when no limit is provided", async () => {
+    vi.mocked(spawn).mockReturnValue(createMockProcess(0, "PLAY RECAP", ""));
+
+    await runAnsibleNavigator(
+      "/workspace/play.yml",
+      undefined,
+      undefined,
+      true,
+      "auto",
+    );
+
+    expect(vi.mocked(spawn).mock.calls[0]?.[0]).not.toContain("--limit");
+  });
 });

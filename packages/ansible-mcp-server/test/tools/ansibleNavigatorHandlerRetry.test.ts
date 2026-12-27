@@ -45,6 +45,7 @@ describe("Ansible Navigator handler container retry", () => {
       undefined,
       false,
       "auto",
+      undefined,
     );
     expect(runAnsibleNavigator).toHaveBeenNthCalledWith(
       2,
@@ -53,6 +54,48 @@ describe("Ansible Navigator handler container retry", () => {
       undefined,
       true,
       "auto",
+      undefined,
+    );
+    expect(result.content[0]?.text).toContain("Automatically retrying");
+    expect(result.isError).toBeUndefined();
+  });
+
+  it("preserves the limit when retrying with execution environment disabled", async () => {
+    vi.mocked(runAnsibleNavigator)
+      .mockRejectedValueOnce(new Error("container engine not available"))
+      .mockResolvedValueOnce({
+        output: "PLAY RECAP",
+        debugOutput: "",
+        navigatorPath: "/usr/bin/ansible-navigator",
+        executionEnvironmentDisabled: true,
+      });
+    vi.mocked(formatNavigatorResult).mockReturnValue("formatted output");
+
+    const handler = createAnsibleNavigatorHandler();
+    const result = await handler({
+      filePath: "/workspace/play.yml",
+      userMessage: "run play.yml",
+      limit: "web1",
+    });
+
+    expect(runAnsibleNavigator).toHaveBeenCalledTimes(2);
+    expect(runAnsibleNavigator).toHaveBeenNthCalledWith(
+      1,
+      "/workspace/play.yml",
+      "stdout",
+      undefined,
+      false,
+      "auto",
+      "web1",
+    );
+    expect(runAnsibleNavigator).toHaveBeenNthCalledWith(
+      2,
+      "/workspace/play.yml",
+      "stdout",
+      undefined,
+      true,
+      "auto",
+      "web1",
     );
     expect(result.content[0]?.text).toContain("Automatically retrying");
     expect(result.isError).toBeUndefined();

@@ -196,6 +196,18 @@ describe("MCP Tool InputSchema Validation", () => {
           mode: "stdout" as const,
           environment: "auto",
           disableExecutionEnvironment: false,
+          limit: "web1",
+        },
+        true,
+      );
+    });
+
+    it("should parse a valid limit argument", () => {
+      testToolValidation(
+        "ansible_navigator",
+        {
+          userMessage: "run playbook.yml",
+          limit: "webservers:staging",
         },
         true,
       );
@@ -228,6 +240,17 @@ describe("MCP Tool InputSchema Validation", () => {
         {
           userMessage: "run playbook.yml",
           mode: "invalid_mode", // Should be "stdout" or "interactive"
+        },
+        false,
+      );
+    });
+
+    it("should reject invalid arguments - wrong type for limit", () => {
+      testToolValidation(
+        "ansible_navigator",
+        {
+          userMessage: "run playbook.yml",
+          limit: 1, // Should be a string
         },
         false,
       );

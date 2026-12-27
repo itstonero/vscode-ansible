@@ -130,6 +130,7 @@ async function retryNavigatorWithoutEE(
   workspaceRoot: string | undefined,
   environment: string,
   originalErrorMessage: string,
+  limit?: string,
 ): Promise<McpTextResult> {
   const retryMessage = `Container engine error detected. Automatically retrying with execution environment disabled...\n\n`;
 
@@ -141,6 +142,7 @@ async function retryNavigatorWithoutEE(
         workspaceRoot,
         true,
         environment,
+        limit,
       );
 
     const formattedResult = formatNavigatorResult(
@@ -482,6 +484,7 @@ export function createAnsibleNavigatorHandler() {
       mode?: string;
       environment?: string;
       disableExecutionEnvironment?: boolean;
+      limit?: string;
     },
     workspaceRoot?: string,
   ) => {
@@ -572,6 +575,7 @@ export function createAnsibleNavigatorHandler() {
 
     // Use environment from args, defaulting to "auto" if not provided
     const environment = args.environment || "auto";
+    const limit = args.limit?.trim() || undefined;
 
     try {
       const {
@@ -585,6 +589,7 @@ export function createAnsibleNavigatorHandler() {
         workspaceRoot,
         disableExecutionEnvironment,
         environment,
+        limit,
       );
 
       const formattedResult = formatNavigatorResult(
@@ -614,6 +619,7 @@ export function createAnsibleNavigatorHandler() {
           workspaceRoot,
           environment,
           errorMessage,
+          limit,
         );
       }
 
